@@ -1,0 +1,11 @@
+Day,Time Block,Track / Category,Room,Speaker Owner,Capacity,Break Linked
+Day 1,Morning,General session,Plenary,,150,
+Day 1,Midday,Lunch break,F&B zone,,150,Yes
+Day 1,Afternoon,Track A,Breakout 1,,,
+Day 1,Afternoon,Track B,Breakout 2,,,
+Day 1,Afternoon,Track C,Breakout 3,,,
+Day 1,Evening,Recognition dinner,Dinner venue,,150,
+Day 2,Morning,Track A,Breakout 1,,,
+Day 2,Morning,Track B,Breakout 2,,,
+Day 2,Midday,Lunch break,F&B zone,,150,Yes
+Day 2,Afternoon,Closing session,Plenary,,150,
