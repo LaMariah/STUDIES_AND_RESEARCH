@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" font-family="Inter,Segoe UI,Arial,sans-serif">
+<rect width="1200" height="680" fill="#0c253d"/>
+<text x="70" y="100" fill="#ffd27d" font-size="26" font-weight="800" letter-spacing="4">EVOLUTIONARY SOLVER · 600 ATTENDEES</text>
+<text x="70" y="165" fill="#fff" font-size="54" font-weight="800">Event cost optimization</text>
+<text x="70" y="290" fill="#dbe6ee" font-size="26">Expected cost</text>
+<rect x="70" y="315" width="600" height="56" rx="8" fill="#9aa8b4"/><text x="90" y="352" fill="#fff" font-size="26" font-weight="800">Rule of thumb</text><text x="690" y="352" fill="#fff" font-size="30" font-weight="800">$194,923</text>
+<rect x="70" y="390" width="571" height="56" rx="8" fill="#24866d"/><text x="90" y="427" fill="#fff" font-size="26" font-weight="800">Optimized plan</text><text x="661" y="427" fill="#fff" font-size="30" font-weight="800">$185,368</text>
+<text x="1130" y="400" text-anchor="end" fill="#ffd27d" font-size="64" font-weight="800">−4.9%</text>
+<rect x="70" y="530" width="245" height="70" rx="12" fill="#173a5e"/><text x="192" y="575" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Venue</text><rect x="335" y="530" width="245" height="70" rx="12" fill="#173a5e"/><text x="457" y="575" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Room blocks</text><rect x="600" y="530" width="245" height="70" rx="12" fill="#173a5e"/><text x="722" y="575" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Shuttles</text><rect x="865" y="530" width="245" height="70" rx="12" fill="#173a5e"/><text x="987" y="575" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">Catering</text></svg>
