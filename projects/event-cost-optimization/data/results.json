@@ -1,0 +1,445 @@
+{
+ "data": {
+  "scenarios": [
+   {
+    "name": "Low",
+    "p": 0.25,
+    "attendance": 540,
+    "rooms": 380
+   },
+   {
+    "name": "Base",
+    "p": 0.5,
+    "attendance": 600,
+    "rooms": 420
+   },
+   {
+    "name": "High",
+    "p": 0.25,
+    "attendance": 650,
+    "rooms": 460
+   }
+  ],
+  "venues": [
+   {
+    "name": "Riverside Convention Center",
+    "rental": 38000,
+    "fb_min": 98000,
+    "travel": [
+     6,
+     14,
+     22
+    ]
+   },
+   {
+    "name": "Harbor Pavilion",
+    "rental": 27000,
+    "fb_min": 118000,
+    "travel": [
+     18,
+     7,
+     26
+    ]
+   }
+  ],
+  "hotels": [
+   {
+    "name": "Hotel A (Downtown)",
+    "rate": 289,
+    "max_block": 250
+   },
+   {
+    "name": "Hotel B (Harbor)",
+    "rate": 249,
+    "max_block": 220
+   },
+   {
+    "name": "Hotel C (Airport corridor)",
+    "rate": 179,
+    "max_block": 200
+   }
+  ],
+  "fb": [
+   {
+    "name": "Day 1 breakfast",
+    "price": 34,
+    "show": 0.7
+   },
+   {
+    "name": "Day 1 lunch",
+    "price": 56,
+    "show": 0.92
+   },
+   {
+    "name": "Day 1 reception",
+    "price": 72,
+    "show": 0.78
+   },
+   {
+    "name": "Day 2 breakfast",
+    "price": 34,
+    "show": 0.65
+   },
+   {
+    "name": "Day 2 lunch",
+    "price": 56,
+    "show": 0.88
+   }
+  ],
+  "params": {
+   "nights": 2,
+   "days": 2,
+   "attrition": 0.8,
+   "overflow_premium": 95,
+   "rideshare": 24,
+   "trips_per_day": 2,
+   "bus_capacity": 55,
+   "bus_day_cost": 1250,
+   "arrival_window": 60,
+   "load_minutes": 10,
+   "walk_threshold": 8,
+   "comp_ratio": 40,
+   "service": 1.3,
+   "tier1": 300,
+   "disc1": 0.06,
+   "tier2": 500,
+   "disc2": 0.12,
+   "overset": 0.03,
+   "late_surcharge": 0.6,
+   "max_buses": 12,
+   "g_low": 0.8,
+   "g_high": 1.1
+  }
+ },
+ "bounds": [
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   250
+  ],
+  [
+   0,
+   220
+  ],
+  [
+   0,
+   200
+  ],
+  [
+   0,
+   12
+  ],
+  [
+   0,
+   12
+  ],
+  [
+   0,
+   12
+  ],
+  [
+   336,
+   462
+  ],
+  [
+   442,
+   607
+  ],
+  [
+   375,
+   514
+  ],
+  [
+   312,
+   429
+  ],
+  [
+   423,
+   580
+  ]
+ ],
+ "baseline": {
+  "venue": "Harbor Pavilion",
+  "blocks": {
+   "Hotel A (Downtown)": 157,
+   "Hotel B (Harbor)": 138,
+   "Hotel C (Airport corridor)": 125
+  },
+  "buses": {
+   "Hotel A (Downtown)": 3,
+   "Hotel B (Harbor)": 0,
+   "Hotel C (Airport corridor)": 3
+  },
+  "guarantees": {
+   "Day 1 breakfast": 420,
+   "Day 1 lunch": 552,
+   "Day 1 reception": 468,
+   "Day 2 breakfast": 390,
+   "Day 2 lunch": 528
+  },
+  "vector": [
+   1,
+   157,
+   138,
+   125,
+   3,
+   0,
+   3,
+   420,
+   552,
+   468,
+   390,
+   528
+  ],
+  "cost": {
+   "venue": 27000,
+   "buses": 15000,
+   "attrition": 0.0,
+   "comp": -4546.25,
+   "overflow": 2860.0,
+   "unserved": 0.0,
+   "fb": 154609.3,
+   "total": 194923.05
+  }
+ },
+ "best": {
+  "venue": "Harbor Pavilion",
+  "blocks": {
+   "Hotel A (Downtown)": 242,
+   "Hotel B (Harbor)": 220,
+   "Hotel C (Airport corridor)": 0
+  },
+  "buses": {
+   "Hotel A (Downtown)": 4,
+   "Hotel B (Harbor)": 0,
+   "Hotel C (Airport corridor)": 0
+  },
+  "guarantees": {
+   "Day 1 breakfast": 457,
+   "Day 1 lunch": 591,
+   "Day 1 reception": 502,
+   "Day 2 breakfast": 405,
+   "Day 2 lunch": 561
+  },
+  "vector": [
+   1,
+   242,
+   220,
+   0,
+   4,
+   0,
+   0,
+   457,
+   591,
+   502,
+   405,
+   561
+  ],
+  "cost": {
+   "venue": 27000,
+   "buses": 10000,
+   "attrition": 0.0,
+   "comp": -5534.5,
+   "overflow": 0.0,
+   "unserved": 502.86,
+   "fb": 153400.0,
+   "total": 185368.36
+  }
+ },
+ "polish_gain": 0.0,
+ "runs": [
+  {
+   "seed": 0,
+   "cost": 186089.28,
+   "generations": 59
+  },
+  {
+   "seed": 1,
+   "cost": 186089.28,
+   "generations": 69
+  },
+  {
+   "seed": 2,
+   "cost": 185675.25,
+   "generations": 65
+  },
+  {
+   "seed": 3,
+   "cost": 186089.28,
+   "generations": 78
+  },
+  {
+   "seed": 4,
+   "cost": 185675.25,
+   "generations": 54
+  },
+  {
+   "seed": 5,
+   "cost": 186104.51,
+   "generations": 59
+  },
+  {
+   "seed": 6,
+   "cost": 186220.76,
+   "generations": 60
+  },
+  {
+   "seed": 7,
+   "cost": 186104.51,
+   "generations": 64
+  },
+  {
+   "seed": 8,
+   "cost": 186050.0,
+   "generations": 90
+  },
+  {
+   "seed": 9,
+   "cost": 185368.36,
+   "generations": 48
+  }
+ ],
+ "convergence": [
+  198277.46,
+  198277.46,
+  193517.3,
+  186882.52,
+  186882.52,
+  186882.52,
+  186643.02,
+  186643.02,
+  186533.0,
+  185984.47,
+  185978.32,
+  185799.84,
+  185726.64,
+  185726.64,
+  185726.64,
+  185688.09,
+  185579.65,
+  185449.9,
+  185449.9,
+  185409.61,
+  185409.61,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36,
+  185368.36
+ ],
+ "by_venue": {
+  "Riverside Convention Center": {
+   "venue": "Riverside Convention Center",
+   "blocks": {
+    "Hotel A (Downtown)": 250,
+    "Hotel B (Harbor)": 164,
+    "Hotel C (Airport corridor)": 50
+   },
+   "buses": {
+    "Hotel A (Downtown)": 0,
+    "Hotel B (Harbor)": 3,
+    "Hotel C (Airport corridor)": 1
+   },
+   "guarantees": {
+    "Day 1 breakfast": 408,
+    "Day 1 lunch": 536,
+    "Day 1 reception": 500,
+    "Day 2 breakfast": 379,
+    "Day 2 lunch": 513
+   },
+   "vector": [
+    0,
+    250,
+    164,
+    50,
+    0,
+    3,
+    1,
+    408,
+    536,
+    500,
+    379,
+    513
+   ],
+   "cost": {
+    "venue": 38000,
+    "buses": 10000,
+    "attrition": 0.0,
+    "comp": -5280.0,
+    "overflow": 0.0,
+    "unserved": 0.0,
+    "fb": 146999.46,
+    "total": 189719.46
+   }
+  },
+  "Harbor Pavilion": {
+   "venue": "Harbor Pavilion",
+   "blocks": {
+    "Hotel A (Downtown)": 242,
+    "Hotel B (Harbor)": 220,
+    "Hotel C (Airport corridor)": 0
+   },
+   "buses": {
+    "Hotel A (Downtown)": 4,
+    "Hotel B (Harbor)": 0,
+    "Hotel C (Airport corridor)": 0
+   },
+   "guarantees": {
+    "Day 1 breakfast": 440,
+    "Day 1 lunch": 579,
+    "Day 1 reception": 491,
+    "Day 2 breakfast": 412,
+    "Day 2 lunch": 568
+   },
+   "vector": [
+    1,
+    242,
+    220,
+    0,
+    4,
+    0,
+    0,
+    440,
+    579,
+    491,
+    412,
+    568
+   ],
+   "cost": {
+    "venue": 27000,
+    "buses": 10000,
+    "attrition": 0.0,
+    "comp": -5534.5,
+    "overflow": 0.0,
+    "unserved": 502.86,
+    "fb": 153400.0,
+    "total": 185368.36
+   }
+  }
+ }
+}

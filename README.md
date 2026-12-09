@@ -23,6 +23,24 @@ A mixed-methods study quantifying why first-generation students leave college �
 
 ---
 
+## Event Cost Optimization with Evolutionary Solver
+
+An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. It cuts expected cost 4.9% against a planner rule of thumb by handling the step-shaped costs that break standard solvers.
+
+**Built with:** Python genetic algorithm · Excel Evolutionary Solver · scenario modeling · inline SVG charts
+
+📄 **Explore the project:** [projects/event-cost-optimization](projects/event-cost-optimization)
+
+---
+
+## Optimization Modeling Visual Explainers
+
+Five visual explainers covering cross-price demand signs, why linear demand needs a nonlinear solver, correlation-driven portfolio risk, linear network models and Excel Solver engine selection.
+
+📄 **Explore the project:** [projects/optimization-modeling-explainers](projects/optimization-modeling-explainers)
+
+---
+
 ## ⭐ UN Latin America Data Storytelling and Content Strategy
 
 A scope-backed portfolio case documenting my 2024 research, Tableau visualization, SDG dashboard, data storytelling, content planning, and engagement-monitoring work for a UN-affiliated Latin community program.
