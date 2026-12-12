@@ -72,7 +72,7 @@ Treat dietary suitability, accessibility, critical skills, and safety requiremen
 
 ### Feasibility and bottlenecks in practice
 
-Open “Explore all three plans” in Lesson 3 of the guide and move attendance from 150 to 151. The lower hire fee venue runs out of hotel rooms because travelers increase from 50 to 51. Its lower cost does not make the plan feasible. The current plan becomes the lowest-cost option among the three plans passing the illustrated capacity checks. At 161 attendees, its hall capacity also fails, leaving the nearby venue as the only plan passing these checks.
+Open “Compare all three plans as attendance changes” in Lesson 3 of the guide and move attendance from 150 to 151. The lower hire fee venue runs out of hotel rooms because travelers increase from 50 to 51. Its lower cost does not make the plan feasible. The current plan becomes the lowest-cost option among the three plans passing the illustrated capacity checks. At 161 attendees, its hall capacity also fails, leaving the nearby venue as the only plan passing these checks.
 
 Simulator assumptions:
 
