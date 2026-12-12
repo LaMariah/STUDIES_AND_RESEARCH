@@ -23,6 +23,14 @@ A mixed-methods study quantifying why first-generation students leave college �
 
 ---
 
+## Event Decision Lab
+
+A visual hospitality and experiential-event planning prototype. Evaluates 216 defined combinations, checks nine requirements, compares complete modelled budgets and tests fixed-booking recovery. Includes editable assumptions, scenario charts, activation throughput, cost/service trade-offs, local plan saving and JSON export.
+
+[Explore the Lab](projects/event-decision-lab/) · [Model and tests](projects/event-decision-lab/README.md)
+
+---
+
 ## Event Cost Solver Visual Guide
 
 An interactive learning guide explaining event cost decisions across venue, transport, hotel, catering and staffing. Includes a decision-flow diagram, stacked costs, a capacity graph, and scenario comparisons. All numerical inputs are illustrative.
@@ -33,7 +41,7 @@ An interactive learning guide explaining event cost decisions across venue, tran
 
 ## Event Cost Optimization with Evolutionary Solver
 
-An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. It cuts expected cost 4.9% against a planner rule of thumb by handling the step-shaped costs that break standard solvers.
+An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. Its best-found plan lowers modelled organiser costs 4.9% against a hypothetical baseline. The direct formulation uses heuristic search. Many stepped contract rules also support integer linear reformulations. This is an illustrative comparison, not realised savings or a proven global optimum.
 
 **Built with:** Python genetic algorithm · Excel Evolutionary Solver · scenario modeling · inline SVG charts
 
@@ -217,4 +225,5 @@ The public homepage is a responsive static site built with `index.html` and `por
 Graduating with an **M.S. in Business Analytics** (Zicklin School of Business, Baruch College, 2026) and pivoting into **business analysis** — bringing stakeholder fluency and campaign-impact thinking together with data.
 
 📍 Brussels · [LinkedIn](https://www.linkedin.com/in/gms123456/)
+
 

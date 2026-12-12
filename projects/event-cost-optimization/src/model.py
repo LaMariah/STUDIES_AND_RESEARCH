@@ -1,12 +1,15 @@
 """Event cost optimization model: venue, hotel blocks, shuttles and F&B.
 
 Illustrative 600-attendee, two-day conference. All figures are hypothetical.
-The cost function contains step functions (ROUNDUP-style bus counts, tiered
-catering prices, attrition thresholds, comp-room ratios, minimum spends), so a
-gradient method such as GRG fails and an evolutionary search is the right
-engine. The genetic algorithm below mirrors Excel's Evolutionary Solver
-settings: bounded variables, integer cells, a 0.0005 convergence tolerance
-and a no-improvement stopping window.
+The direct spreadsheet formulation uses decision-dependent IF, INT and MAX
+rules. Evolutionary search is a heuristic option for that formulation. Whole
+vehicles, minimum spends and many tiers also support integer linear models
+with auxiliary variables. No global optimum is established here.
+The custom Python genetic algorithm and Excel Evolutionary Solver are
+separate algorithms with different parameters and stopping rules. Python uses
+a generation-based patience window; Excel uses a time-based stopping option.
+This organiser-cost model excludes normal guest-paid hotel bills, staffing,
+AV and other event costs. Scenario probabilities are illustrative assumptions.
 """
 import json, math, random, sys
 from pathlib import Path
@@ -185,6 +188,7 @@ if __name__ == "__main__":
         result["best"] = overall
     (out_dir / "results.json").write_text(json.dumps(result, indent=1))
     print("baseline", round(cost(base)), base)
-    print("best", round(pc), polished, "polish gain", result["polish_gain"])
+    print("best found", result["best"]["cost"]["total"], result["best"]["vector"], "polish gain", result["polish_gain"])
     print("runs", [r["cost"] for r in runs])
     for k, d in comp.items(): print(k, d["cost"]["total"], d["vector"])
+

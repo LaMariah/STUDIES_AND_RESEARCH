@@ -97,7 +97,7 @@ for i in range(3):
     row(32+i, f"Attrition hotel {'ABC'[i]}", f"MAX(0,{PC['attrition']}*$B${8+i}-{{c}}{29+i})*Inputs!$B${15+i}*{PC['nights']}")
     row(35+i, f"Comp credit hotel {'ABC'[i]}", f"-INT({{c}}{29+i}*{PC['nights']}/{PC['comp_ratio']}+0.000000001)*Inputs!$B${15+i}")
     row(38+i, f"Shuttle riders hotel {'ABC'[i]}", f'IF($D${8+i}<={PC["walk_threshold"]},0,{{c}}{29+i})')
-    row(41+i, f"Rideshare for unserved riders {'ABC'[i]}", f"MAX(0,{{c}}{38+i}-$C${8+i}*$G${8+i})*{PC['rideshare']}*{PC['trips_per_day']}*{PC['days']}")
+    row(41+i, f"Rideshare top-up cost {'ABC'[i]}", f"MAX(0,{{c}}{38+i}-$C${8+i}*$G${8+i})*{PC['rideshare']}*{PC['trips_per_day']}*{PC['days']}")
 row(44, "Overflow cost", f"{{c}}28*{PC['nights']}*{PC['overflow_premium']}+{{c}}28*{PC['rideshare']}*{PC['trips_per_day']}*{PC['days']}")
 for j in range(5):
     r = 14 + j
@@ -114,12 +114,12 @@ summary = [("Venue rental", "=INDEX(Inputs!$B$10:$B$11,$B$4+1)"),
            ("Shuttle buses", f"=SUM($C$8:$C$10)*{PC['bus_day_cost']}*{PC['days']}"),
            ("Hotel attrition", "=SUMPRODUCT($B$23:$D$23,$B$32:$D$32+$B$33:$D$33+$B$34:$D$34)"),
            ("Comp room credits", "=SUMPRODUCT($B$23:$D$23,$B$35:$D$35+$B$36:$D$36+$B$37:$D$37)"),
-           ("Rideshare for unserved riders", "=SUMPRODUCT($B$23:$D$23,$B$41:$D$41+$B$42:$D$42+$B$43:$D$43)"),
+           ("Rideshare top-up cost", "=SUMPRODUCT($B$23:$D$23,$B$41:$D$41+$B$42:$D$42+$B$43:$D$43)"),
            ("Room overflow", "=SUMPRODUCT($B$23:$D$23,$B$44:$D$44)"),
            ("Food and beverage", "=SUMPRODUCT($B$23:$D$23,$B$62:$D$62)")]
 for k, (lab, f) in enumerate(summary, start=67):
     M.cell(k, 1, lab); M.cell(k, 2, f).number_format = '"$"#,##0'
-M["A74"] = "EXPECTED TOTAL COST (objective)"; M["A74"].font = Font(bold=True)
+M["A74"] = "MODELLED ORGANISER COST (objective)"; M["A74"].font = Font(bold=True)
 M["B74"] = "=SUM(B67:B73)"; M["B74"].fill = OBJ; M["B74"].font = Font(bold=True); M["B74"].number_format = '"$"#,##0'
 for r in range(23, 64):
     for col in "BCD": M[f"{col}{r}"].number_format = '#,##0.00'
@@ -132,7 +132,7 @@ S = wb.create_sheet("Solver Setup", 0)
 S["A1"] = "Event Cost Optimizer: Evolutionary Solver setup"; S["A1"].font = T
 lines = [
  "Scenario: illustrative 600-attendee, two-day conference. Three hotels, two venues, shuttles and five catered functions.",
- "Goal: minimize expected total cost across Low / Base / High attendance scenarios.",
+ "Goal: minimize expected modelled organiser cost across Low / Base / High attendance scenarios.",
  "",
  "Data > Solver",
  "  Set Objective: Model!$B$74   To: Min",
@@ -145,32 +145,34 @@ lines = [
  "    Model!$B$14:$B$18 >= Model!$E$14:$E$18     Model!$B$14:$B$18 <= Model!$F$14:$F$18",
  "  Solving Method: Evolutionary",
  "",
- "Options > Evolutionary (per course guidance)",
+ "Example Excel options (not verified professor-prescribed settings)",
  "  Require Bounds on Variables: checked (bounding shrinks the search space)",
  "  Convergence: 0.0005    Max Time without improvement: 30 seconds",
  "  Population Size: 100   Mutation Rate: 0.075   Max Time: 300 seconds",
  "",
- "Why Evolutionary and not GRG or Simplex?",
- "  Bus counts, tiered catering prices, attrition thresholds, comp-room ratios and minimum spends are",
- "  step functions (IF, INT, MAX on decision cells). GRG needs smooth slopes. Simplex needs straight lines.",
+ "Solver choice for this direct formulation",
+ "  Decision-dependent IF/INT/MAX rules motivate a heuristic search for this direct formula model.",
+ "  Whole vehicles, minimum spends and many tiers also have integer linear reformulations. Attrition has a kink.",
  "",
- "Run it 3 to 5 times from different starting values. Evolutionary search is random: matching results signal a reliable plan.",
- "The Model sheet ships loaded with the optimized plan. Results lists the rule-of-thumb baseline for comparison.",
+ "Run it 3 to 5 times from different starting values. Matching results do not prove a global optimum. Python uses different settings and generation-based stopping.",
+ "Scope excludes normal guest-paid hotel bills, staffing, AV and other production costs. Scenario probabilities are assumed.",
+ "Rideshare and overflow are assumed available. Comp rooms are organiser credits. Pickup may be fractional expected demand.",
+ "The Model sheet ships loaded with the best-found plan. Results lists the rule-of-thumb baseline for comparison.",
 ]
 for i, t in enumerate(lines, start=3): S.cell(i, 1, t)
 S.column_dimensions["A"].width = 120
 
 # ---------------- Results ----------------
 R = wb.create_sheet("Results")
-R["A1"] = "Rule-of-thumb plan vs. optimized plan (from Python run, 10 random starts)"; R["A1"].font = T
-hdr(R, 3, ["Item", "Rule of thumb", "Optimized"])
+R["A1"] = "Rule-of-thumb plan vs. best-found plan (from Python run, 10 random starts)"; R["A1"].font = T
+hdr(R, 3, ["Item", "Rule of thumb", "Best found"])
 b, o = res["baseline"], res["best"]
 items = [("Venue", b["venue"], o["venue"])]
 items += [(f"Block: {k}", b["blocks"][k], o["blocks"][k]) for k in b["blocks"]]
 items += [(f"Buses: {k}", b["buses"][k], o["buses"][k]) for k in b["buses"]]
 items += [(f"Guarantee: {k}", b["guarantees"][k], o["guarantees"][k]) for k in b["guarantees"]]
 names = {"venue": "Venue rental", "buses": "Shuttle buses", "attrition": "Hotel attrition", "comp": "Comp room credits",
-         "unserved": "Rideshare for unserved riders", "overflow": "Room overflow", "fb": "Food and beverage", "total": "EXPECTED TOTAL"}
+         "unserved": "Rideshare top-up cost", "overflow": "Room overflow", "fb": "Food and beverage", "total": "MODELLED ORGANISER COST"}
 items += [(names[k], b["cost"][k], o["cost"][k]) for k in names]
 for r, (a, x, y) in enumerate(items, start=4):
     R.cell(r, 1, a); R.cell(r, 2, x); R.cell(r, 3, y)
@@ -178,3 +180,4 @@ for r, (a, x, y) in enumerate(items, start=4):
         R.cell(r, 2).number_format = R.cell(r, 3).number_format = '"$"#,##0'
 R.column_dimensions["A"].width = 42; R.column_dimensions["B"].width = 30; R.column_dimensions["C"].width = 30
 wb.save(out); print("saved", out)
+
