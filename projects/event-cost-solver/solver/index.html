@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Cost Solver, working tool (first version) | Gerusa Souza</title>
+<meta name="description" content="Enter event inputs, check every plan for feasibility, then rank the feasible plans by total delivery cost.">
+<link rel="stylesheet" href="../site.css">
+<style>
+textarea{width:100%;min-height:340px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--foreground);border:1px solid var(--border);border-radius:5px;padding:12px}
+.btn{font:inherit;padding:10px 16px;border-radius:5px;border:1px solid var(--primary);background:var(--primary);color:var(--primary-foreground);cursor:pointer}
+.btn.secondary{background:var(--background);color:var(--primary)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.ok{color:var(--viz-series-1);font-weight:600}.bad{color:var(--destructive);font-weight:600}
+.errors{padding:16px;border-left:3px solid var(--destructive);background:var(--card)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="Project navigation"><a href="../">Visual guide</a><a href="https://github.com/LaMariah/STUDIES_AND_RESEARCH/tree/main/projects/event-cost-solver/solver">View source</a></nav>
+<p class="eyebrow">Applied event analytics · Working tool, first version</p>
+<h1>Event Cost Solver</h1>
+<p class="intro">Enter venues, hotels, caterers, transport and staffing. The tool rejects every plan that fails a hard requirement, then ranks the remaining plans by total delivery cost.</p>
+<p class="text-small">Runs entirely in your browser. Nothing is uploaded. Results are only as good as the inputs: label each option confirmed, estimated or assumed.</p>
+</header>
+<main>
+<section>
+<h2>1. Inputs</h2>
+<p>Edit the JSON below, load the example, or open a saved file. The example reproduces the three plans in the visual guide.</p>
+<div class="actions">
+<button class="btn secondary" id="load-example" type="button">Load example</button>
+<label class="btn secondary">Open file<input id="file" type="file" accept=".json,application/json" hidden></label>
+<button class="btn secondary" id="save-input" type="button">Save inputs</button>
+</div>
+<label for="input" class="text-small">Input JSON</label>
+<textarea id="input" spellcheck="false"></textarea>
+<div class="actions"><button class="btn" id="solve" type="button">Check feasibility and rank plans</button></div>
+<div id="errors" aria-live="polite"></div>
+</section>
+<section id="results" hidden>
+<h2>2. Recommendation</h2>
+<div id="summary"></div>
+<h3>Feasible plans, ranked by total cost</h3>
+<div class="table-wrap"><table id="feasible"></table></div>
+<h3>Rejected plans</h3>
+<div id="rejected"></div>
+<h3>Scenarios</h3>
+<div class="table-wrap"><table id="scenarios"></table></div>
+<div class="actions"><button class="btn secondary" id="save-results" type="button">Download results</button></div>
+<p class="text-small">Feasibility here covers hall seats, hotel rooms, whole-vehicle transfer seats, catering covers, dietary counts, accessibility, venue pairing rules, setup hours and budget when given. Program timing, driver hours and staff shifts are not modelled yet.</p>
+</section>
+</main>
+<footer>Illustrative planning model by Gerusa Souza. Costs are inputs you supply, not supplier quotes or client results.</footer>
+<script src="solver.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const eur = (n) => n === null || n === undefined ? 'n/a' : '€' + n.toLocaleString('en-US');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let last = null;
+
+  const download = (name, data) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  $('load-example').onclick = async () => {
+    try { $('input').value = await (await fetch('example-input.json')).text(); }
+    catch (e) { $('errors').innerHTML = '<p class="errors">Could not load the example. Serve this folder with a web server, or open example-input.json with "Open file".</p>'; }
+  };
+  $('file').onchange = async (e) => { const f = e.target.files[0]; if (f) $('input').value = await f.text(); };
+  $('save-input').onclick = () => { try { download('event-inputs.json', JSON.parse($('input').value)); } catch (e) { showErrors(['Input is not valid JSON: ' + e.message]); } };
+  $('save-results').onclick = () => last && download('event-solver-results.json', last);
+
+  function showErrors(list) {
+    $('errors').innerHTML = '<div class="errors"><strong>Fix these inputs first</strong><ul>' + list.map((e) => '<li>' + esc(e) + '</li>').join('') + '</ul></div>';
+    $('results').hidden = true;
+  }
+
+  $('solve').onclick = () => {
+    let input;
+    try { input = JSON.parse($('input').value); } catch (e) { return showErrors(['Input is not valid JSON: ' + e.message]); }
+    const r = EventSolver.solve(input);
+    if (!r.ok) return showErrors(r.errors);
+    const sc = EventSolver.runScenarios(input);
+    last = { result: r, scenarios: sc };
+    $('errors').innerHTML = '';
+    render(r, sc);
+    $('results').hidden = false;
+    $('results').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  function render(r, sc) {
+    const b = r.best;
+    $('summary').innerHTML = b
+      ? '<p class="rule"><strong>Lowest-cost feasible plan:</strong> ' + esc(b.name) + ', ' + eur(b.total) + ' (' + eur(b.costPerAttendee) + ' per attendee).' +
+        (r.nextBest ? ' Next best: ' + esc(r.nextBest.name) + ', ' + eur(r.nextBest.total) + '.' : '') +
+        (r.savingsVsBaseline !== null ? ' Savings against baseline: ' + eur(r.savingsVsBaseline) + '.' : '') +
+        (r.budgetRemaining !== null ? ' Budget remaining: ' + eur(r.budgetRemaining) + '.' : '') +
+        (b.binding.length ? '<br>Binding limits (no slack left): ' + esc(b.binding.join(', ')) + '.' : '') +
+        (b.unconfirmed.length ? '<br>Not yet confirmed: ' + esc(b.unconfirmed.join(', ')) + '.' : '') + '</p>'
+      : '<p class="errors"><strong>No plan passes every requirement.</strong> Closest plans and what they need:<br>' +
+        r.noFeasiblePlan.map((x) => esc(x.plan) + ': ' + esc(x.fixes.join(' '))).join('<br>') + '</p>';
+
+    const cats = ['venue', 'transport', 'hotel', 'catering', 'staffing'];
+    $('feasible').innerHTML = '<thead><tr><th>Plan</th>' + cats.map((c) => '<th class="num">' + c[0].toUpperCase() + c.slice(1) + '</th>').join('') +
+      '<th class="num">Total</th><th>Binding</th></tr></thead><tbody>' +
+      (r.feasible.length ? r.feasible.map((p) => '<tr><td>' + esc(p.name) + '</td>' + cats.map((c) => '<td class="num">' + eur(p.cost[c]) + '</td>').join('') +
+        '<td class="num"><strong>' + eur(p.total) + '</strong></td><td>' + esc(p.binding.join(', ') || 'none') + '</td></tr>').join('')
+        : '<tr><td colspan="8">None</td></tr>') + '</tbody>';
+
+    $('rejected').innerHTML = (r.rejected.length
+      ? '<ul>' + r.rejected.map((p) => '<li><span class="bad">' + esc(p.name) + '</span> (cost not ranked: ' + eur(p.total) + ')<ul>' +
+        p.failures.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul></li>').join('') + '</ul>'
+      : '<p>None.</p>') +
+      (r.excludedCount ? '<p class="text-small">' + r.excludedCount + ' combinations skipped because the venue does not offer that hotel route or caterer.</p>' : '');
+
+    $('scenarios').innerHTML = '<thead><tr><th>Scenario</th><th>Best feasible plan</th><th class="num">Total</th><th class="num">Feasible plans</th><th>Baseline plan</th></tr></thead><tbody>' +
+      sc.map((s) => '<tr><td>' + esc(s.scenario) + '</td><td>' + (s.best ? esc(s.best.name) : '<span class="bad">None</span>') + '</td><td class="num">' +
+        eur(s.best && s.best.total) + '</td><td class="num">' + s.feasibleCount + '</td><td>' +
+        (s.baselineStillFeasible === null ? 'n/a' : s.baselineStillFeasible ? '<span class="ok">Still feasible</span>' : '<span class="bad">Fails:</span> ' + esc(s.baselineFailures.join(' '))) +
+        '</td></tr>').join('') + '</tbody>';
+  }
+})();
+</script>
+</body>
+</html>
