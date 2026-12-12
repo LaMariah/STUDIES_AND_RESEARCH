@@ -9,38 +9,38 @@ const defaults={attendees:150,travelers:34,nights:2,budget:45000,maxTransfer:25,
 const categories=['Venue','Transport','Hotel','Food & beverage','Staffing','Activation'];
 const scenarios=[{id:'base',name:'Booked plan',attendance:1},{id:'growth',name:'20% more guests',attendance:1.2},{id:'rooms',name:'15 rooms lost',attendance:1,lost:15},{id:'food',name:'Catering +15%',attendance:1,inflation:1.15},{id:'traffic',name:'Transfer +12 min',attendance:1,delay:12},{id:'downtime',name:'20 min activation downtime',attendance:1,downtime:20}];
 const copy=x=>JSON.parse(JSON.stringify(x));
+const Engine=typeof module!=='undefined'?require('./engine.js'):root.EventSolver;
+function toInput(s){
+ const event={...(s.requirements||{}),attendees:s.attendees,nights:s.nights,budget:s.budget,guestsPerRoom:s.guestsPerRoom||1,services:s.services??1};
+ delete event.travelers;delete event.attendeesPerTraveler;delete event.travelPercent;if(s.budgetEnabled===false)delete event.budget;
+ if(s.travelRule?.kind==='ratio')event.attendeesPerTraveler=s.travelRule.value;else if(s.travelRule?.kind==='fixed')event.travelers=s.travelRule.value;else event.travelPercent=s.travelers;
+ delete event.maxTransfer;if(s.enforceTransfer!==false)event.maxTransfer=s.maxTransfer;
+ const active=s.activations.filter(a=>!a.none);if(active.length){event.participationTarget=s.target;event.activationWindow=s.window;}
+ return {event,venues:s.venues.map((v,i)=>({...v.source,id:v.source?.id||'v'+i,name:v.name,hireFee:v.rental,hallCapacity:v.capacity,minimumSpend:v.fbmin,stationCapacity:v.stations,transfer:v.source?.transfer||{legs:1,vehicles:[{type:'40-seat bus',seats:40,costPerTrip:650,available:100}]}})),hotels:s.hotels.map((h,i)=>({...h.source,id:h.source?.id||'h'+i,name:h.name,nightlyRate:h.rate,roomsAvailable:h.rooms,travelMinutes:Object.fromEntries(s.venues.map((v,j)=>[v.source?.id||'v'+j,h.travel[j]]).filter(([,n])=>n!==null))})),caterers:s.menus.map((m,i)=>({...m.source,id:m.source?.id||'m'+i,name:m.name,perCover:m.rate})),activations:active.map((a,i)=>({...a.source,id:a.source?.id||'a'+i,name:a.name,minutes:a.minutes,setupCost:a.base,costPerStation:a.station,hostCost:a.hostCost??144,minStations:a.minStations??1,maxStations:a.maxStations??6})),staffing:s.staffing||{roles:[{role:'Event staff',attendeesPerStaff:25,costPerStaff:144}]}};
+}
 function validate(s){
- const ranges={attendees:[20,240],travelers:[0,100],nights:[1,5],budget:[1000,200000],maxTransfer:[5,60],target:[10,100],window:[30,180]};
- for(const [k,[a,b]] of Object.entries(ranges))if(!Number.isFinite(s[k])||s[k]<a||s[k]>b||!Number.isInteger(s[k]))throw Error('Invalid '+k);
- for(const [key,len,fields] of [['venues',3,['rental','capacity','fbmin','stations']],['hotels',3,['rate','rooms']],['menus',2,['rate']],['activations',2,['minutes','base','station']]]){
- if(!Array.isArray(s[key])||s[key].length!==len)throw Error('Invalid '+key);
- s[key].forEach(x=>{if(typeof x.name!=='string'||x.name.length>80)throw Error('Invalid option name');for(const f of fields)if(!Number.isFinite(x[f])||x[f]<0||x[f]>200000)throw Error('Invalid '+f);});
- }
- for(const h of s.hotels)if(!Array.isArray(h.travel)||h.travel.length!==3||h.travel.some(x=>!Number.isFinite(x)||x<0||x>120))throw Error('Invalid transfer time');
- for(const a of s.activations)if(a.minutes<1)throw Error('Service time must be positive');
- for(const v of s.venues)if(!Number.isInteger(v.capacity)||!Number.isInteger(v.stations)||v.stations>6)throw Error('Invalid venue capacity');
- for(const h of s.hotels)if(!Number.isInteger(h.rooms))throw Error('Invalid hotel capacity');
- return s;
+ if(!s||!Array.isArray(s.venues)||!Array.isArray(s.hotels)||!Array.isArray(s.menus)||!Array.isArray(s.activations)||!s.activations.length)throw Error('A plan needs venue, hotel, menu and activation lists.');
+ for(const k of ['attendees','travelers','nights','budget','maxTransfer','target','window'])if(!Number.isFinite(s[k])||s[k]<0)throw Error('Invalid '+k);
+ for(const [group,fields]of [['venues',['rental','capacity','fbmin','stations']],['hotels',['rate','rooms']],['menus',['rate']],['activations',['minutes','base','station']]])for(const o of s[group]){if(!o||typeof o.name!=='string'||o.name.length>120)throw Error('Invalid option name');for(const f of fields)if(!Number.isFinite(o[f])||o[f]<0)throw Error('Invalid '+f);}
+ for(const h of s.hotels)if(!Array.isArray(h.travel)||h.travel.length!==s.venues.length||h.travel.some(n=>n!==null&&(!Number.isFinite(n)||n<0)))throw Error('Invalid hotel travel times');
+ const errors=Engine.validate(toInput(s));if(errors.length)throw Error(errors.join(' '));return s;
 }
+function fromInput(input){
+ const errors=Engine.validate(input);if(errors.length)throw Error(errors.join(' '));const e=input.event,active=input.activations||[];
+ return {attendees:e.attendees,travelers:e.travelPercent??(e.attendeesPerTraveler?100/e.attendeesPerTraveler:100*e.travelers/e.attendees),travelRule:e.attendeesPerTraveler?{kind:'ratio',value:e.attendeesPerTraveler}:e.travelers!==undefined?{kind:'fixed',value:e.travelers}:null,nights:e.nights,budgetEnabled:e.budget!==undefined,budget:e.budget??200000,maxTransfer:e.maxTransfer??60,enforceTransfer:e.maxTransfer!==undefined,target:e.participationTarget||0,window:e.activationWindow||90,guestsPerRoom:e.guestsPerRoom||1,services:e.services??1,requirements:copy(e),staffing:copy(input.staffing),venues:input.venues.map(v=>({name:v.name||v.id,rental:v.hireFee,capacity:v.hallCapacity,fbmin:v.minimumSpend||0,stations:v.stationCapacity??0,source:copy(v)})),hotels:input.hotels.map(h=>({name:h.name||h.id,rate:h.nightlyRate,rooms:h.roomsAvailable,travel:input.venues.map(v=>h.travelMinutes?.[v.id]??null),source:copy(h)})),menus:input.caterers.map(c=>({name:c.name||c.id,rate:c.perCover,source:copy(c)})),activations:active.length?active.map(a=>({name:a.name||a.id,minutes:a.minutes,base:a.setupCost,station:a.costPerStation,hostCost:a.hostCost||0,minStations:a.minStations,maxStations:a.maxStations,source:copy(a)})):[{name:'No activation selected',none:true,minutes:1,base:0,station:0}]};
+}
+function adapt(s,p){
+ const input=toInput(s),v=input.venues.findIndex(x=>x.id===p.venue),h=input.hotels.findIndex(x=>x.id===p.hotel),m=input.caterers.findIndex(x=>x.id===p.caterer),a=p.activation?input.activations.findIndex(x=>x.id===p.activation):0,q=p.quantities;
+ const checks=p.checks.map(c=>({...c,name:({'Hotel rooms per night':'Hotel rooms','Transfer seats per departure':'Transfer seats'})[c.name]||c.name}));
+ return {...p,engineId:p.id,v,h,m,a,k:p.stations,id:[v,h,m,a,p.stations].join('-'),venue:s.venues[v].name,hotel:s.hotels[h].name,menu:s.menus[m].name,activation:s.activations[a].name,n:q.attendees,rooms:q.rooms,travelers:q.travelers,bookedRooms:q.bookedRooms,extraRooms:q.extraRooms,busCount:q.fleet?.counts.reduce((n,x)=>n+x,0)||0,staff:q.staff.reduce((n,x)=>n+x.count,0)+q.hosts,slots:q.slots,target:q.target,transfer:q.travelers?(q.transferMinutes??0):0,costs:['venue','transport','hotel','catering','staffing','activation'].map(k=>p.cost[k]),checks,failures:checks.filter(c=>c.status==='short'||c.status==='unverified'),rawFailures:p.failures,raw:p};
+}
+function plans(s){validate(s);const r=Engine.solve(toInput(s));if(!r.ok)throw Error(r.errors.join(' '));return r.plans.map(p=>adapt(s,p)).sort((a,b)=>(a.total??Infinity)-(b.total??Infinity)||a.id.localeCompare(b.id));}
 function evaluate(s,p,scenario=scenarios[0],recovery=false){
- const v=s.venues[p.v],h=s.hotels[p.h],m=s.menus[p.m],a=s.activations[p.a];
- const n=Math.ceil(s.attendees*scenario.attendance),rooms=Math.ceil(n*s.travelers/100),bookedRooms=Math.ceil(s.attendees*s.travelers/100);
- const bookedBuses=Math.ceil(bookedRooms/40),needBuses=Math.ceil(rooms/40),hotelSupply=Math.max(0,h.rooms-(scenario.lost||0));
- const extraRooms=recovery?Math.min(15,Math.max(0,rooms-Math.min(bookedRooms,hotelSupply))):0;
- const roomSupply=Math.min(bookedRooms,hotelSupply)+extraRooms;
- const busCount=recovery?Math.max(bookedBuses,needBuses):bookedBuses;
- const window=Math.max(0,s.window-(scenario.downtime||0)),slots=p.k*Math.floor(window/a.minutes),target=Math.ceil(n*s.target/100);
- const baseStaff=Math.ceil(s.attendees/25)+p.k,needStaff=Math.ceil(n/25)+p.k,staff=recovery?Math.max(baseStaff,needStaff):baseStaff;
- const meals=recovery?Math.max(s.attendees,n):s.attendees,transfer=h.travel[p.v]+(scenario.delay||0);
- const food=Math.max(meals*m.rate*(scenario.inflation||1),v.fbmin);
- // Base quantities remain paid. Backup rooms are added at EUR210 per night.
- const costs=[v.rental,busCount*650,bookedRooms*s.nights*h.rate+extraRooms*s.nights*210,food,staff*144,a.base+p.k*a.station];
- const total=costs.reduce((a,b)=>a+b,0);
- const checks=[{name:'Hall seats',used:n,limit:v.capacity},{name:'Hotel rooms',used:rooms,limit:roomSupply},{name:'Transfer seats',used:rooms,limit:busCount*40},{name:'Meal covers',used:n,limit:meals},{name:'Staff positions',used:needStaff,limit:staff},{name:'Activation slots',used:target,limit:slots},{name:'Transfer minutes',used:rooms?transfer:0,limit:s.maxTransfer},{name:'Budget',used:total,limit:s.budget},{name:'Station space',used:p.k,limit:v.stations}];
- const failures=checks.filter(c=>c.used>c.limit+1e-8);
- return {...p,id:[p.v,p.h,p.m,p.a,p.k].join('-'),venue:v.name,hotel:h.name,menu:m.name,activation:a.name,n,rooms,bookedRooms,extraRooms,busCount,staff,slots,target,transfer:rooms?transfer:0,costs,total,checks,failures,feasible:failures.length===0,scenario:scenario.id,recovery};
+ const input=toInput(s),v=input.venues[p.v],h=input.hotels[p.h],c=input.caterers[p.m],a=input.activations?.[p.a]||null;
+ const base=Engine.evaluate(input,v,h,c,a,p.k),changed=Engine.applyScenario(input,{changes:{attendees:Math.ceil(s.attendees*scenario.attendance),hotelRoomsReduction:scenario.lost||0,cateringRateMultiplier:scenario.inflation||1,transferDelay:scenario.delay||0,activationDowntime:scenario.downtime||0}});
+ const r=Engine.evaluate(changed,changed.venues[p.v],changed.hotels[p.h],changed.caterers[p.m],changed.activations?.[p.a]||null,p.k,{locked:base,recovery,policy:{backupRooms:15,backupRate:210}});
+ return {...adapt(s,r),scenario:scenario.id,recovery};
 }
-function plans(s){validate(s);const out=[];for(let v=0;v<3;v++)for(let h=0;h<3;h++)for(let m=0;m<2;m++)for(let a=0;a<2;a++)for(let k=1;k<=6;k++)out.push(evaluate(s,{v,h,m,a,k}));return out.sort((a,b)=>a.total-b.total||a.id.localeCompare(b.id));}
-function replan(s,scenario){let t=copy(s);t.attendees=Math.ceil(s.attendees*scenario.attendance);if(t.attendees>240)return null;t.window=Math.max(30,s.window-(scenario.downtime||0));if(s.window-(scenario.downtime||0)<30)return null;for(const h of t.hotels){h.rooms=Math.max(0,h.rooms-(scenario.lost||0));h.travel=h.travel.map(x=>x+(scenario.delay||0));}for(const m of t.menus)m.rate*=scenario.inflation||1;return plans(t).find(p=>p.feasible)||null;}
-const api={defaults,categories,scenarios,copy,validate,evaluate,plans,replan};if(typeof module!=='undefined')module.exports=api;root.EventLab=api;
+function replan(s,scenario){const input=Engine.applyScenario(toInput(s),{changes:{attendees:Math.ceil(s.attendees*scenario.attendance),hotelRoomsReduction:scenario.lost||0,cateringRateMultiplier:scenario.inflation||1,transferDelay:scenario.delay||0,activationDowntime:scenario.downtime||0}});const r=Engine.solve(input);return r.ok&&r.best?adapt(s,r.best):null;}
+const api={defaults,categories,scenarios,copy,validate,evaluate,plans,replan,toInput,fromInput};if(typeof module!=='undefined')module.exports=api;root.EventLab=api;
 })(typeof window==='undefined'?globalThis:window);

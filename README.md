@@ -25,23 +25,17 @@ A mixed-methods study quantifying why first-generation students leave college 鈥
 
 ## Event Decision Lab
 
-A visual hospitality and experiential-event planning prototype. Evaluates 216 defined combinations, checks nine requirements, compares complete modelled budgets and tests fixed-booking recovery. Includes editable assumptions, scenario charts, activation throughput, cost/service trade-offs, local plan saving and JSON export.
+One visual planning app combines supplier comparisons, mixed vehicle fleets, capacity checks, activation throughput and fixed-booking recovery. Browser, command-line entry and learning examples use the same validated calculation engine.
 
-[Explore the Lab](projects/event-decision-lab/) 路 [Model and tests](projects/event-decision-lab/README.md)
+[Open the Lab](https://lamariah.github.io/STUDIES_AND_RESEARCH/projects/event-decision-lab/) 路 [Learn the model](projects/event-cost-solver/) 路 [Specification and tests](projects/event-decision-lab/README.md)
 
----
-
-## Event Cost Solver Visual Guide
-
-An interactive learning guide explaining event cost decisions across venue, transport, hotel, catering and staffing. Includes a decision-flow diagram, stacked costs, a capacity graph, and scenario comparisons. All numerical inputs are illustrative.
-
-[Explore the visual guide](https://lamariah.github.io/STUDIES_AND_RESEARCH/projects/event-cost-solver/) 路 [Read the model](projects/event-cost-solver/model.md)
+The hospitality and convention examples have different assumptions. Their cost difference is not a saving. All default supplier data are illustrative.
 
 ---
 
 ## Event Cost Optimization with Evolutionary Solver
 
-An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. Its best-found plan lowers modelled organiser costs 4.9% against a hypothetical baseline. The direct formulation uses heuristic search. Many stepped contract rules also support integer linear reformulations. This is an illustrative comparison, not realised savings or a proven global optimum.
+An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. Its best-found plan lowers modelled organiser costs 4.9% against a hypothetical baseline. Many stepped contract rules also support integer linear reformulations. This is a model comparison, not realised savings or a proven global optimum.
 
 **Built with:** Python genetic algorithm 路 Excel Evolutionary Solver 路 scenario modeling 路 inline SVG charts
 

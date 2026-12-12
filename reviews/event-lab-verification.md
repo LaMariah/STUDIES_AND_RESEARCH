@@ -17,3 +17,9 @@ Checks completed for the review draft:
 Reproduce model checks with `node projects/event-decision-lab/tests/model.test.js`. Run the browser checks with `python projects/event-decision-lab/tests/browser_test.py`, using Python Playwright and Chromium. The `EVENT_LAB_CHROMIUM` environment variable selects a browser executable. Run `python reviews/verify_legacy_model.py` for the historical category reconciliation.
 
 Screenshots are review evidence, not evidence of supplier availability or delivered client results. Operational validation with actual quotes, schedules and service requirements remains the next product step.
+
+## Unified application verification
+
+The combined review draft routes both UI presets, the CLI compatibility entry and generated learning figures through `projects/event-decision-lab/engine.js`. Existing twelve working-solver regressions and original Lab model tests pass. New regressions reject malformed lists, null records, negative legs, negative dietary counts, negative prices and invalid scenarios. Missing required setup/accessibility/route data block recommendations. Fleet dynamic programming is cross-checked against exhaustive enumeration for passenger counts 0 through 90. Cancelled booked-fleet seats are removed while committed charges remain paid.
+
+Chromium integration checks cover both presets, traveler-rule editing, unknown-to-known supplier information, the legacy redirect, preserved lesson anchors and responsive chart bounds. A standalone HTML smoke check confirms both embedded datasets work without a server. The original browser save/import/export tests remain available.

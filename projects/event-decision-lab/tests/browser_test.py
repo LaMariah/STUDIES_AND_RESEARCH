@@ -21,7 +21,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Reset example').click();page.get_by_label('Load plan JSON').set_input_files(f);page.wait_for_function("document.querySelector('#attendees').value === '180'")
  # Import rejects invalid data, keeping last valid plan.
  Path('/tmp/bad-event-plan.json').write_text('{"version":1,"inputs":{}}');page.get_by_label('Load plan JSON').set_input_files('/tmp/bad-event-plan.json');page.wait_for_function("document.querySelector('#error').textContent.includes('Unable to load')");assert page.get_by_label('Attendees',exact=True).input_value()=='180'
- page.get_by_role('button',name='Reset example').click();page.get_by_text('Edit illustrative supplier rates',exact=True).click();page.get_by_label('City studio · Venue hire (EUR)').fill('10000');assert '€34,216' not in page.locator('#kpis').inner_text()
+ page.get_by_role('button',name='Reset example').click();page.get_by_text('Edit illustrative supplier rates',exact=True).click();page.locator('#quotes summary').filter(has_text='City studio').click();page.get_by_label('City studio · Venue hire',exact=True).fill('10000');assert '€34,216' not in page.locator('#kpis').inner_text()
  page.get_by_role('button',name='Reset example').click()
  for width in [360,768,1440]:
   page.set_viewport_size({'width':width,'height':900});page.wait_for_function("document.querySelector('#cost-chart svg').viewBox.baseVal.width <= document.querySelector('#cost-chart').clientWidth + 1")
