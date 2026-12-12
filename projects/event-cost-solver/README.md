@@ -4,7 +4,7 @@
 
 ![Event cost comparison](cover.svg)
 
-An educational model connecting decision variables, feasibility, cost minimisation and scenario comparisons with event production.
+An educational model connecting decision variables, feasibility, cost minimization and scenario comparisons with event production.
 
 ## Explore
 
@@ -14,12 +14,12 @@ An educational model connecting decision variables, feasibility, cost minimisati
 - Scenario comparison: baseline, attendance, catering inflation and room shortages.
 - Whole-vehicle decisions: why the 41st passenger changes bus cost.
 
-All numerical inputs are illustrative. Costs are not supplier quotes, realised client savings or a claim of full optimisation. Capacity checks in the simulator cover the hall, hotel and transfers only. Source concepts: OPM 9500, decision models and analytics. Author: Gerusa Souza.
+All numerical inputs are illustrative. Costs are not supplier quotes, realized client savings or a claim of full optimization. Capacity checks in the simulator cover the hall, hotel and transfers only. Source concepts: OPM 9500, decision models and analytics. Author: Gerusa Souza.
 
 ## Files
 
 - `index.html`: standalone interactive guide, with no external scripts or services.
-- `site.css`: responsive styles and chart colours.
+- `site.css`: responsive styles and chart colors.
 - `model.md`: complete planning specification, scenario assumptions and operational requirements.
 - `cover.svg`: homepage and README illustration.
 
