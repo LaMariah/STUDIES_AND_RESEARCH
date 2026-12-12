@@ -23,17 +23,19 @@ A mixed-methods study quantifying why first-generation students leave college �
 
 ---
 
-## Event Cost Solver Visual Guide
+## Event Decision Lab
 
-An interactive learning guide explaining event cost decisions across venue, transport, hotel, catering and staffing. Includes a decision-flow diagram, stacked costs, a capacity graph, and scenario comparisons. All numerical inputs are illustrative.
+One visual planning app combines supplier comparisons, mixed vehicle fleets, capacity checks, activation throughput and fixed-booking recovery. Browser, command-line entry and learning examples use the same validated calculation engine.
 
-[Explore the visual guide](https://lamariah.github.io/STUDIES_AND_RESEARCH/projects/event-cost-solver/) · [Read the model](projects/event-cost-solver/model.md)
+[Open the Lab](https://lamariah.github.io/STUDIES_AND_RESEARCH/projects/event-decision-lab/) · [Learn the model](projects/event-cost-solver/) · [Specification and tests](projects/event-decision-lab/README.md)
+
+The hospitality and convention examples have different assumptions. Their cost difference is not a saving. All default supplier data are illustrative.
 
 ---
 
 ## Event Cost Optimization with Evolutionary Solver
 
-An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. It cuts expected cost 4.9% against a planner rule of thumb by handling the step-shaped costs that break standard solvers.
+An Evolutionary Solver model that plans venue, hotel room blocks, shuttle buses and catering guarantees for a 600-attendee conference. Its best-found plan lowers modelled organiser costs 4.9% against a hypothetical baseline. Many stepped contract rules also support integer linear reformulations. This is a model comparison, not realised savings or a proven global optimum.
 
 **Built with:** Python genetic algorithm · Excel Evolutionary Solver · scenario modeling · inline SVG charts
 
@@ -217,4 +219,5 @@ The public homepage is a responsive static site built with `index.html` and `por
 Graduating with an **M.S. in Business Analytics** (Zicklin School of Business, Baruch College, 2026) and pivoting into **business analysis** — bringing stakeholder fluency and campaign-impact thinking together with data.
 
 📍 Brussels · [LinkedIn](https://www.linkedin.com/in/gms123456/)
+
 

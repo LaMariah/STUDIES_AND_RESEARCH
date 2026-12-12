@@ -1,0 +1,51 @@
+{
+  "_note": "Illustrative inputs that reproduce the visual guide's three plans. Not supplier quotes.",
+  "event": {
+    "name": "Three-day convention (illustrative)",
+    "attendees": 150,
+    "attendeesPerTraveler": 3,
+    "guestsPerRoom": 1,
+    "nights": 2,
+    "services": 1
+  },
+  "baseline": "current-venue+current-hotel+house-catering",
+  "venues": [
+    {
+      "id": "current-venue", "name": "Current venue", "status": "estimated",
+      "hireFee": 12000, "hallCapacity": 160,
+      "hotels": ["current-hotel"],
+      "transfer": { "legs": 3, "vehicles": [ { "type": "30-seat coach", "seats": 30, "costPerTrip": 600, "available": 2 } ] }
+    },
+    {
+      "id": "nearby-venue", "name": "Nearby venue", "status": "estimated",
+      "hireFee": 16000, "hallCapacity": 200,
+      "hotels": ["nearby-hotel"],
+      "transfer": { "legs": 2, "vehicles": [ { "type": "40-seat coach", "seats": 40, "costPerTrip": 450, "available": 2 } ] }
+    },
+    {
+      "id": "lower-fee-venue", "name": "Lower hire fee venue", "status": "estimated",
+      "hireFee": 9000, "hallCapacity": 180,
+      "hotels": ["lower-fee-hotel"],
+      "staffTravelSurcharge": 600,
+      "transfer": { "legs": 3, "vehicles": [ { "type": "30-seat coach", "seats": 30, "costPerTrip": 1000, "available": 2 } ] }
+    }
+  ],
+  "hotels": [
+    { "id": "current-hotel", "name": "Current hotel", "status": "estimated", "nightlyRate": 150, "roomsAvailable": 55 },
+    { "id": "nearby-hotel", "name": "Nearby hotel", "status": "estimated", "nightlyRate": 165, "roomsAvailable": 70 },
+    { "id": "lower-fee-hotel", "name": "Lower fee hotel", "status": "estimated", "nightlyRate": 130, "roomsAvailable": 50 }
+  ],
+  "caterers": [
+    { "id": "house-catering", "name": "House catering", "status": "assumed", "perCover": 72 }
+  ],
+  "staffing": {
+    "roles": [ { "role": "Staff shift package", "attendeesPerStaff": 25, "costPerStaff": 800 } ]
+  },
+  "scenarios": [
+    { "name": "Higher attendance (180)", "changes": { "attendees": 180 } },
+    { "name": "Catering price +10%", "changes": { "cateringRateMultiplier": 1.1 } },
+    { "name": "Hotel shortage (10 fewer rooms)", "changes": { "hotelRoomsReduction": 10 } },
+    { "name": "One 30-seat coach cancelled", "changes": { "removeVehicle": "30-seat coach" } }
+  ]
+}
+

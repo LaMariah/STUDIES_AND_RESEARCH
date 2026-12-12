@@ -32,7 +32,7 @@ lun = mini(270, "Lunch price per head", "Tier discounts at 300 and 500 covers", 
            f'<text x="{270+40+5}" y="52" font-size="11" fill="{MUTED}">$56</text><text x="{270+40+200}" y="{40+150-((49.28-46)/11*150)-6}" font-size="11" fill="{MUTED}">$49</text>')
 xs = list(range(0, 101)); ys = [max(0, 80 - p) for p in xs]
 att = mini(540, "Hotel attrition penalty", "Owed only below 80% pickup", xs, ys, "Block pickup %", "Penalty", 100, 85, RED)
-v1 = f'<svg viewBox="0 0 820 225" role="img" aria-label="Three step-shaped event cost functions">{bus}{lun}{att}</svg>'
+v1 = f'<svg viewBox="0 0 820 225" role="img" aria-label="Stepped and piecewise-linear event cost rules">{bus}{lun}{att}</svg>'
 
 # ---------- V2: cost breakdown ----------
 cats = [("venue","Venue rental"),("fb","Food and beverage"),("buses","Shuttle buses"),("overflow","Room overflow"),("unserved","Rideshare top-up"),("attrition","Hotel attrition"),("comp","Comp room credits")]
@@ -44,12 +44,12 @@ for i, (k, name) in enumerate(cats):
     bv, ov = B["cost"][k], O["cost"][k]
     def bar(v, yy, col):
         wv = abs(v) / maxv * wbar if k not in ("fb",) else abs(v) / maxv * wbar
-        return f'<rect x="{x0}" y="{yy}" width="{max(wv,2):.1f}" height="15" rx="3" fill="{col}"/><text x="{x0+max(wv,2)+6:.1f}" y="{yy+12}" font-size="12" font-weight="700" fill="{NAVY}">{money(v)}</text>'
+        return f'<rect x="{x0}" y="{yy}" width="{wv:.1f}" height="15" rx="3" fill="{col}"/><text x="{x0+wv+6:.1f}" y="{yy+12}" font-size="12" font-weight="700" fill="{NAVY}">{money(v)}</text>'
     rows += f'<text x="0" y="{y+22}" font-size="13.5" font-weight="700" fill="{NAVY}">{name}</text>' + bar(bv, y+2, GREY) + bar(ov, y+20, TEAL)
 H2 = 20 + len(cats) * rowh + 30
 v2 = (f'<svg viewBox="0 0 760 {H2}" role="img" aria-label="Expected cost by category">{rows}'
       f'<rect x="{x0}" y="{H2-18}" width="14" height="12" fill="{GREY}"/><text x="{x0+20}" y="{H2-8}" font-size="12" fill="{MUTED}">Rule of thumb</text>'
-      f'<rect x="{x0+140}" y="{H2-18}" width="14" height="12" fill="{TEAL}"/><text x="{x0+160}" y="{H2-8}" font-size="12" fill="{MUTED}">Optimized</text></svg>')
+      f'<rect x="{x0+140}" y="{H2-18}" width="14" height="12" fill="{TEAL}"/><text x="{x0+160}" y="{H2-8}" font-size="12" fill="{MUTED}">Best found</text></svg>')
 
 # ---------- V3: room blocks + buses ----------
 hotels = list(B["blocks"].keys())
@@ -65,7 +65,7 @@ def stack(y, plan, label):
     return s
 lines460 = 140 + 460 * 1.15; l420 = 140 + 420 * 1.15; l380 = 140 + 380 * 1.15
 v3 = (f'<svg viewBox="0 0 820 205" role="img" aria-label="Room block mix by hotel">'
-      + stack(20, B, "Rule of thumb") + stack(80, O, "Optimized")
+      + stack(20, B, "Rule of thumb") + stack(80, O, "Best found")
       + "".join(f'<line x1="{xx}" y1="10" x2="{xx}" y2="128" stroke="{NAVY}" stroke-dasharray="3 4"/><text x="{xx}" y="{yy}" text-anchor="middle" font-size="11" fill="{MUTED}">{t}</text>' for xx, t, yy in ((l380, "Low 380", 146), (l420, "Base 420", 160), (lines460, "High 460", 146)))
       + "".join(f'<rect x="{140+i*225}" y="180" width="14" height="12" fill="{c}"/><text x="{160+i*225}" y="190" font-size="12" fill="{MUTED}">{h.split(" (")[0]} · {"walk" if vt[i] <= P["walk_threshold"] else str(vt[i]) + " min shuttle"}</text>' for i, (h, c) in enumerate(zip(hotels, [BLUE, TEAL, GOLD])))
       + '</svg>')
@@ -85,7 +85,7 @@ for i, f in enumerate(fns):
 v4 = (f'<svg viewBox="0 0 720 290" role="img" aria-label="Catering guarantees vs forecast">{s4}'
       f'<line x1="40" y1="230" x2="700" y2="230" stroke="{LINE}" stroke-width="2"/>'
       f'<rect x="60" y="270" width="14" height="12" fill="{GREY}"/><text x="80" y="280" font-size="12" fill="{MUTED}">Rule of thumb (100% of forecast)</text>'
-      f'<rect x="300" y="270" width="14" height="12" fill="{TEAL}"/><text x="320" y="280" font-size="12" fill="{MUTED}">Optimized</text>'
+      f'<rect x="300" y="270" width="14" height="12" fill="{TEAL}"/><text x="320" y="280" font-size="12" fill="{MUTED}">Best found</text>'
       f'<line x1="420" y1="276" x2="450" y2="276" stroke="{RED}" stroke-width="2" stroke-dasharray="5 3"/><text x="456" y="280" font-size="12" fill="{MUTED}">Base forecast covers</text></svg>')
 
 # ---------- V5: convergence + run spread ----------
@@ -128,13 +128,13 @@ plan_rows = tr("Venue", B["venue"], O["venue"])
 plan_rows += "".join(tr(f"Room block, {h}", B["blocks"][h], O["blocks"][h]) for h in hotels)
 plan_rows += "".join(tr(f"Buses, {h}", B["buses"][h], O["buses"][h]) for h in hotels)
 plan_rows += "".join(tr(f"Guarantee, {f}", B["guarantees"][f], O["guarantees"][f]) for f in fns)
-plan_rows += tr("Expected total cost", money(B["cost"]["total"]), money(O["cost"]["total"]))
+plan_rows += tr("Expected modelled organiser cost", money(B["cost"]["total"]), money(O["cost"]["total"]))
 spread = (runs[-1] - runs[0]) / runs[0] * 100
 low_pick = D["scenarios"][0]["rooms"] / sum(O["blocks"].values()) * 100
 
 html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Event Cost Optimization with Evolutionary Solver | Gerusa Souza</title>
-<meta name="description" content="An Evolutionary Solver model that plans venue, hotel blocks, shuttles and catering guarantees for a 600-attendee conference at the lowest expected cost.">
+<meta name="description" content="An Evolutionary Solver model that plans venue, hotel blocks, shuttles and catering guarantees for a 600-attendee conference using a best-found heuristic comparison of modelled organiser costs.">
 <style>
 :root{{--navy:{NAVY};--deep:{DEEP};--teal:{TEAL};--muted:{MUTED};--line:{LINE};--surface:{SURF}}}
 *{{box-sizing:border-box}}body{{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#182633;line-height:1.65}}
@@ -158,27 +158,27 @@ footer{{padding:2rem 0 3rem;color:var(--muted);font-size:.85rem}}
 <header>
 <p class="eyebrow">Event operations · Optimization modeling</p>
 <h1>Event Cost Optimization with Evolutionary Solver</h1>
-<p class="lede">A two-day, 600-attendee conference forces four linked decisions: which venue, how many rooms to block at each hotel, how many shuttle buses per route and how many covers to guarantee the caterer. Each line of the budget jumps in steps, so standard solvers fail. This model plans all four at once against low, base and high attendance.</p>
+<p class="lede">A two-day, 600-attendee conference forces four linked decisions: which venue, how many rooms to block at each hotel, how many shuttle buses per route and how many covers to guarantee the caterer. The direct formulation includes discontinuous rules. A custom genetic algorithm searches all four decisions against illustrative low, base and high attendance scenarios. Results are best-found model comparisons, not verified client savings or a global optimum.</p>
 <div class="kpis">
-<div class="kpi"><b>{money(saving)}</b><span>expected saving vs. rule of thumb</span></div>
-<div class="kpi"><b>{pct:.1f}%</b><span>lower total event cost</span></div>
+<div class="kpi"><b>{money(saving)}</b><span>illustrative model difference vs. baseline</span></div>
+<div class="kpi"><b>{pct:.1f}%</b><span>lower modelled organiser cost</span></div>
 <div class="kpi"><b>{sum(B["buses"].values())} → {sum(O["buses"].values())}</b><span>shuttle buses per day</span></div>
 <div class="kpi"><b>{money(B["cost"]["overflow"])} → $0</b><span>room overflow exposure</span></div>
 </div>
-</header>
+<p class="lede">Budget scope: venue, catering, buses, attrition, overflow premiums, rideshare top-ups and comp-room credits. Ordinary guest-paid room rates, staff, AV and other production costs are excluded. Rideshare and overflow are assumed available without a capacity limit. Fractional hotel pickup represents expected demand. The 25% / 50% / 25% scenario weights are assumptions.</p><p><a href="../event-decision-lab/">Explore Event Decision Lab</a> · <a href="../../reviews/event-model-audit.md">Read the model review</a></p></header>
 <main>
 <section>
 <p class="eyebrow">01 · Why Evolutionary</p>
-<h2>Event costs move in steps, not slopes</h2>
-<p>Simplex LP needs straight-line costs. GRG Nonlinear needs smooth curves. Event contracts deliver neither: a bus is rented whole, caterers reprice at cover thresholds and hotels bill attrition only below a pickup line. Evolutionary Solver tests whole populations of plans and keeps the best, so jumps do not stall it.</p>
-<figure>{v1}<figcaption>Three of the step functions inside the model. Every one of them breaks a gradient-based solver.</figcaption></figure>
+<h2>Some event costs have steps or kinks</h2>
+<p>Whole buses are integer decisions. Minimum spends and many pricing tiers support linear formulations with auxiliary variables. This direct IF/INT/MAX formulation uses evolutionary search as a heuristic. GRG suits smooth nonlinear formulations. Repeated good search results do not prove global optimality.</p>
+<figure>{v1}<figcaption>Bus rental and all-units pricing are stepped. The attrition shortfall is continuous and piecewise linear with a kink. Linear reformulations are often possible.</figcaption></figure>
 </section>
 
 <section>
 <p class="eyebrow">02 · The result</p>
 <h2>Where the {money(saving)} comes from</h2>
-<p>The benchmark is a common planner rule of thumb: book the cheaper venue, block rooms at 100% of forecast split by hotel size, round up buses per route and guarantee 100% of forecast covers. The optimized plan beats it on expected cost.</p>
-<figure>{v2}<figcaption>Expected cost by category, weighted 25% low, 50% base and 25% high attendance. Comp credits reduce cost.</figcaption></figure>
+<p>The benchmark is a common planner rule of thumb: book the cheaper venue, block rooms at 100% of forecast split by hotel size, round up buses per route and guarantee 100% of forecast covers. The best-found plan beats it on expected cost.</p>
+<figure>{v2}<figcaption>Expected cost by category, weighted 25% low, 50% base and 25% high attendance. Credits reduce the objective; their bars show magnitude with a negative label. Zero values have zero bar length.</figcaption></figure>
 </section>
 
 <section>
@@ -215,16 +215,17 @@ footer{{padding:2rem 0 3rem;color:var(--muted);font-size:.85rem}}
 <div class="card"><h3>Stop on convergence</h3>Tolerance 0.0005 with a 30-step no-improvement window ends the search once gains fall under 0.05%, noise on a $185,000 budget.</div>
 </div>
 <figure>{v5}<figcaption>Evolutionary search is random. Ten starts land within {spread:.1f}% of each other, and the best run passes a one-cell-at-a-time check.</figcaption></figure>
-<table><thead><tr><th>Decision</th><th>Rule of thumb</th><th>Optimized</th></tr></thead><tbody>{plan_rows}</tbody></table>
+<table><thead><tr><th>Decision</th><th>Rule of thumb</th><th>Best found</th></tr></thead><tbody>{plan_rows}</tbody></table>
 </section>
 
 <section>
 <p class="eyebrow">07 · Files</p>
 <h2>Run it yourself</h2>
-<p><a href="deliverables/event_cost_optimizer.xlsx">event_cost_optimizer.xlsx</a> holds the full model in live Excel formulas with the Solver setup documented. Edit the Inputs sheet with real quotes, then run Data, Solver, Evolutionary. The Python version in <code>src/model.py</code> reproduces the same objective to the cent and runs the ten-start search.</p>
+<p><a href="deliverables/event_cost_optimizer.xlsx">event_cost_optimizer.xlsx</a> holds the full model in live Excel formulas with the Solver setup documented. Edit the Inputs sheet with real quotes, then run Data, Solver, Evolutionary. The Python version in <code>src/model.py</code> evaluates the same objective and runs a ten-start custom genetic search. Python and Excel search settings differ. Objective agreement for saved vectors is a calculation check, not independent evidence of optimality.</p>
 <p>Next extension: feed the scenarios from a registration-pace forecast instead of fixed low, base and high counts, so trend data drives the plan.</p>
 </section>
 </main>
 <footer>Gerusa Souza · M.S. Business Analytics, Baruch College. All venues, hotels and prices are hypothetical.</footer>
 </body></html>'''
 (root / "index.html").write_text(html); print("page ok")
+

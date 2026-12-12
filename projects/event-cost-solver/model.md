@@ -159,3 +159,8 @@ Use a stacked cost chart for supplier-plan comparisons, a schedule for room and 
 5. Review the recommended plan, next-best feasible option, and assumptions before booking.
 
 Accept the first version when every assignment meets its hard constraints, costs reconcile with the selected supplier terms, the baseline is reproducible, and scenario results distinguish feasible recovery from unresolved service failures. Label every input as confirmed, estimated, or assumed. This specification defines the model. An operational recommendation follows only after event data and quotes are entered.
+
+
+## One application and one calculation engine
+
+The visual lessons now link to [Event Decision Lab](../event-decision-lab/). The old working-tool URL routes to the Lab's convention preset. `projects/event-decision-lab/engine.js` is the shared calculation and validation source for both example datasets, the CLI and generated learning figures. The detailed operational requirements above remain the full planning specification; only checks explicitly shown in a result are implemented.

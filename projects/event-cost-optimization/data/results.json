@@ -441,5 +441,11 @@
     "total": 185368.36
    }
   }
+ },
+ "evidence": {
+  "status": "hypothetical model comparison",
+  "method": "custom genetic search plus coordinate polishing, not a proven global optimum",
+  "cost_scope": "organiser exposure, excluding normal guest-paid rooms, staffing and AV",
+  "scenario_weights": "assumed"
  }
 }
